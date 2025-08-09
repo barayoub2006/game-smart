@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo3bat El Dhakira - Version Jdida</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #16213e;
+            --secondary-color: #0f3460;
+            --accent-color: #e94560;
+            --font-color: #dcdcdc;
+            --card-bg: #2a2a4a;
+            --card-flipped-bg: #4a4a7a;
+            --gap-size: 10px;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--font-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--primary-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        #settings-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            text-align: center;
+        }
+        #settings-screen h1 {
+            color: var(--accent-color);
+            font-size: 2.5rem;
+        }
+        .settings-group {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .settings-group h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .options-container input[type="radio"] {
+            display: none;
+        }
+        .options-container label {
+            padding: 10px 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            border: 2px solid transparent;
+        }
+        .options-container input[type="radio"]:checked + label {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: white;
+            transform: scale(1.1);
+        }
+        #start-game-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #start-game-btn:hover {
+            background-color: #ff637f;
+        }
+        #game-screen {
+            display: none;
+            flex-direction: column;
+        }
+        #game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        #game-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--secondary-color);
+            padding: 10px;
+            border-radius: 10px;
+            flex-grow: 1;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .score-display, #turn-info, #timer-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        #turn-info {
+            color: var(--accent-color);
+            min-width: 150px;
+            text-align: center;
+        }
+        #back-to-settings-btn {
+            background: none;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        #back-to-settings-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        #game-board {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--gap-size);
+            perspective: 1000px;
+        }
+        .card {
+            aspect-ratio: 1 / 1;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        .card.matched {
+            transform: rotateY(180deg);
+            opacity: 0.5;
+            cursor: default;
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .card-front {
+            background-color: var(--card-flipped-bg);
+            transform: rotateY(180deg);
+        }
+        .card-back {
+            background-color: var(--card-bg);
+            color: var(--accent-color);
+        }
+        #game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background-color: var(--primary-color);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px var(--accent-color);
+            animation: modal-appear 0.5s ease-out;
+        }
+        @keyframes modal-appear {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        #winner-info {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        #play-again-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #play-again-btn:hover {
+            background-color: #ff637f;
+        }
+        @media (max-width: 600px) {
+            .card-face { font-size: 1.8rem; }
+            .main-container { padding: 15px; }
+            #settings-screen h1 { font-size: 2rem; }
+            .settings-group h2 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div id="settings-screen">
+            <h1>Lo3bat El Dhakira</h1>
+            <div class="settings-group">
+                <h2>Khayer Mode de Jeu</h2>
+                <div class="options-container">
+                    <input type="radio" id="mode-solo" name="game-mode" value="solo" checked>
+                    <label for="mode-solo">Wahdek</label>
+                    <input type="radio" id="mode-robot" name="game-mode" value="robot">
+                    <label for="mode-robot">Dedd Robot</label>
+                    <input type="radio" id="mode-pvp" name="game-mode" value="pvp">
+                    <label for="mode-pvp">Joueur 1 vs Joueur 2</label>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h2>Khayer El H'ajm</h2>
+                <div class="options-container">
+                    <input type="radio" id="size-4x4" name="grid-size" value="4" checked>
+                    <label for="size-4x4">4x4 (Sahla)</label>
+                    <input type="radio" id="size-6x6" name="grid-size" value="6">
+                    <label for="size-6x6">6x6 (Mtwessta)</label>
+                    <input type="radio" id="size-8x8" name="grid-size" value="8">
+                    <label for="size-8x8">8x8 (S3iba)</label>
+                </div>
+            </div>
+            <button id="start-game-btn">Ibda El Lo3ba</button>
+        </div>
+        <div id="game-screen">
+            <!-- HNA ZEDT EL HEADER JDID -->
+            <div id="game-header">
+                <button id="back-to-settings-btn">Roujou3</button>
+                <div id="game-info">
+                    <div id="player1-score" class="score-display"></div>
+                    <div id="turn-info"></div>
+                    <div id="player2-score" class="score-display"></div>
+                    <!-- HNA ZEDT EL TIMER -->
+                    <div id="timer-display">00:00</div>
+                </div>
+            </div>
+            <div id="game-board"></div>
+        </div>
+    </div>
+    <div id="game-over-modal">
+        <div class="modal-content">
+            <h2 id="winner-info"></h2>
+            <button id="play-again-btn">3awed El3ab</button>
+        </div>
+    </div>
+    <script>
+        const settingsScreen = document.getElementById('settings-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const gameBoard = document.getElementById('game-board');
+        const turnInfo = document.getElementById('turn-info');
+        const p1ScoreDisplay = document.getElementById('player1-score');
+        const p2ScoreDisplay = document.getElementById('player2-score');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const winnerInfo = document.getElementById('winner-info');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        // HNA LES ELEMENTS JDAD
+        const backToSettingsBtn = document.getElementById('back-to-settings-btn');
+        const timerDisplay = document.getElementById('timer-display');
+
+        let gameState = {
+            mode: 'solo', gridSize: 4, cards: [], flippedCards: [],
+            currentPlayer: 1, scores: { player1: 0, player2: 0 },
+            matchedPairs: 0, totalPairs: 0, isLocked: false,
+            // HNA LES VARIABLES T3 EL TIMER
+            timerInterval: null,
+            secondsElapsed: 0
+        };
+
+        const icons = ['⚽', '⭐', '❤️', '⚡', '☀️', '☘️', '⚓', '⚛️', '♦️', '♣️', '♠️', '♪', '✈️', '☔', '❄️', '⛄️', '✨', '⏳', '⏰', '☎️', '♟️', '✏️', '⚙️', '⚖️', '⛓️', '⚗️', '⚜️', '⚠️', '✅', '❎', '™️', '©️'];
+
+        startGameBtn.addEventListener('click', startGame);
+        playAgainBtn.addEventListener('click', resetGame);
+        // HNA EVENT LISTENER JDID
+        backToSettingsBtn.addEventListener('click', returnToSettings);
+
+        function startGame() {
+            const selectedMode = document.querySelector('input[name="game-mode"]:checked').value;
+            const selectedSize = parseInt(document.querySelector('input[name="grid-size"]:checked').value);
+            gameState.mode = selectedMode;
+            gameState.gridSize = selectedSize;
+            gameState.totalPairs = (selectedSize * selectedSize) / 2;
+            settingsScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            setupGame();
+        }
+
+        function setupGame() {
+            gameState.cards = [];
+            gameState.flippedCards = [];
+            gameState.currentPlayer = 1;
+            gameState.scores = { player1: 0, player2: 0 };
+            gameState.matchedPairs = 0;
+            gameState.isLocked = false;
+            generateCards();
+            shuffleCards();
+            createBoard();
+            updateInfoDisplay();
+            startTimer(); // HNA NEBDAW EL TIMER
+        }
+
+        // HADI HIYA EL FUNCTION T3 EL ROUJOU3
+        function returnToSettings() {
+            stopTimer(); // N7ABSO EL TIMER
+            gameScreen.style.display = 'none';
+            settingsScreen.style.display = 'flex';
+        }
+        
+        // HADOUMA LES FONCTIONS T3 EL TIMER
+        function startTimer() {
+            stopTimer(); // N7abso ay timer qdim qbel ma nebda
+            gameState.secondsElapsed = 0;
+            timerDisplay.textContent = formatTime(0);
+            gameState.timerInterval = setInterval(() => {
+                gameState.secondsElapsed++;
+                timerDisplay.textContent = formatTime(gameState.secondsElapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(gameState.timerInterval);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            const formattedMinutes = String(minutes).padStart(2, '0');
+            const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+            return `${formattedMinutes}:${formattedSeconds}`;
+        }
+
+        function generateCards() {
+            const neededIcons = icons.slice(0, gameState.totalPairs);
+            for (let icon of neededIcons) {
+                gameState.cards.push({ id: icon, isFlipped: false, isMatched: false });
+                gameState.cards.push({ id: icon, isFlipped: false, isMatched: false });
+            }
+        }
+
+        function shuffleCards() {
+            for (let i = gameState.cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.cards[i], gameState.cards[j]] = [gameState.cards[j], gameState.cards[i]];
+            }
+        }
+
+        function createBoard() {
+            gameBoard.innerHTML = '';
+            const cardSizePercentage = 100 / gameState.gridSize;
+            
+            gameState.cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+                cardElement.dataset.index = index;
+                cardElement.style.flexBasis = `calc(${cardSizePercentage}% - var(--gap-size))`;
+                
+                cardElement.innerHTML = `
+                    <div class="card-face card-back">?</div>
+                    <div class="card-face card-front">${card.id}</div>
+                `;
+                cardElement.addEventListener('click', handleCardClick);
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        function handleCardClick(event) {
+            if (gameState.isLocked || (gameState.mode === 'robot' && gameState.currentPlayer === 2)) return;
+            const clickedCardElement = event.currentTarget;
+            const cardIndex = parseInt(clickedCardElement.dataset.index);
+            processClick(clickedCardElement, cardIndex);
+        }
+
+        function processClick(cardElement, cardIndex) {
+            const clickedCard = gameState.cards[cardIndex];
+            if (clickedCard.isFlipped || clickedCard.isMatched) return;
+            
+            cardElement.classList.add('flipped');
+            clickedCard.isFlipped = true;
+            gameState.flippedCards.push({ element: cardElement, card: clickedCard });
+
+            if (gameState.flippedCards.length === 2) {
+                checkForMatch();
+            }
+        }
+
+        function checkForMatch() {
+            gameState.isLocked = true;
+            const [first, second] = gameState.flippedCards;
+            if (first.card.id === second.card.id) {
+                setTimeout(() => handleMatch(first, second), 500);
+            } else {
+                setTimeout(() => handleMismatch(first, second), 1000);
+            }
+        }
+
+        function handleMatch(first, second) {
+            first.card.isMatched = true;
+            second.card.isMatched = true;
+            first.element.classList.add('matched');
+            second.element.classList.add('matched');
+            
+            gameState.scores[`player${gameState.currentPlayer}`]++;
+            gameState.matchedPairs++;
+            gameState.flippedCards = [];
+            
+            updateInfoDisplay();
+            
+            if (gameState.matchedPairs === gameState.totalPairs) {
+                stopTimer(); // N7ABSO EL TIMER KI YERBA7
+                setTimeout(endGame, 500);
+            } else {
+                if (gameState.mode === 'robot' && gameState.currentPlayer === 2) {
+                    setTimeout(robotTurn, 1000);
+                } else {
+                    gameState.isLocked = false;
+                }
+            }
+        }
+
+        function handleMismatch(first, second) {
+            first.element.classList.remove('flipped');
+            second.element.classList.remove('flipped');
+            first.card.isFlipped = false;
+            second.card.isFlipped = false;
+            gameState.flippedCards = [];
+            switchPlayer();
+        }
+
+        function switchPlayer() {
+            if (gameState.mode !== 'solo') {
+                gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                updateInfoDisplay();
+                if (gameState.mode === 'robot' && gameState.currentPlayer === 2) {
+                    setTimeout(robotTurn, 1000);
+                } else {
+                    gameState.isLocked = false;
+                }
+            } else {
+                gameState.isLocked = false;
+            }
+        }
+
+        function updateInfoDisplay() {
+            if (gameState.mode === 'solo') {
+                p1ScoreDisplay.textContent = `Nqât: ${gameState.scores.player1}`;
+                turnInfo.textContent = '';
+                p2ScoreDisplay.textContent = '';
+            } else if (gameState.mode === 'pvp') {
+                p1ScoreDisplay.textContent = `Joueur 1: ${gameState.scores.player1}`;
+                p2ScoreDisplay.textContent = `Joueur 2: ${gameState.scores.player2}`;
+                turnInfo.textContent = `Dawr Joueur ${gameState.currentPlayer}`;
+            } else if (gameState.mode === 'robot') {
+                p1ScoreDisplay.textContent = `Anta: ${gameState.scores.player1}`;
+                p2ScoreDisplay.textContent = `Robot: ${gameState.scores.player2}`;
+                turnInfo.textContent = gameState.currentPlayer === 1 ? 'Dawrek' : 'Robot ykhmm...';
+            }
+        }
+
+        function endGame() {
+            let winnerMessage = '';
+            if (gameState.mode === 'solo') {
+                winnerMessage = `Kmlt f ${formatTime(gameState.secondsElapsed)}!`;
+            } else {
+                if (gameState.scores.player1 > gameState.scores.player2) {
+                    winnerMessage = gameState.mode === 'robot' ? 'Anta Rbaht!' : 'Joueur 1 Rba7!';
+                } else if (gameState.scores.player2 > gameState.scores.player1) {
+                    winnerMessage = gameState.mode === 'robot' ? 'Robot Rba7!' : 'Joueur 2 Rba7!';
+                } else {
+                    winnerMessage = 'Ta3adol!';
+                }
+            }
+            winnerInfo.textContent = winnerMessage;
+            gameOverModal.style.display = 'flex';
+        }
+
+        function resetGame() {
+            gameOverModal.style.display = 'none';
+            returnToSettings();
+        }
+
+        function robotTurn() {
+            const availableIndices = [];
+            for (let i = 0; i < gameState.cards.length; i++) {
+                if (!gameState.cards[i].isMatched) {
+                    availableIndices.push(i);
+                }
+            }
+            if (availableIndices.length < 2) {
+                gameState.isLocked = false;
+                return;
+            }
+            const randomIndex1 = Math.floor(Math.random() * availableIndices.length);
+            const firstPickIndex = availableIndices.splice(randomIndex1, 1)[0];
+            const randomIndex2 = Math.floor(Math.random() * availableIndices.length);
+            const secondPickIndex = availableIndices.splice(randomIndex2, 1)[0];
+            
+            setTimeout(() => {
+                const firstCardElement = document.querySelector(`.card[data-index='${firstPickIndex}']`);
+                if(firstCardElement) processClick(firstCardElement, firstPickIndex);
+            }, 800);
+
+            setTimeout(() => {
+                const secondCardElement = document.querySelector(`.card[data-index='${secondPickIndex}']`);
+                if(secondCardElement) processClick(secondCardElement, secondPickIndex);
+            }, 1600);
+        }
+    </script>
+</body>
+</html>
